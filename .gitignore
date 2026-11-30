@@ -1,3 +1,33 @@
 # Notas internas del rediseño (no van al sitio)
 .superpowers/
 docs/superpowers/
+
+# Secrets / local
+.env
+.env*.local
+*.pem
+
+# Next.js
+node_modules/
+.next/
+out/
+next-env.d.ts
+tsconfig.tsbuildinfo
+
+# Test / OS
+coverage/
+test-results/
+playwright-report/
+lh-es.json
+lh-en.json
+lighthouse*.json
+blob-report/
+.DS_Store
+Thumbs.db
+
+# Review packages (entregables locales)
+review-v4/
+review-v41/
+PORTFOLIO-V4-REVIEW.zip
+PORTFOLIO-V4.1-RELEASE-REVIEW.zip
+tmp-capture-report.json

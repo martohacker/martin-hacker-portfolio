@@ -1,0 +1,171 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+}
+
+:root {
+  --bg: #f4f4f5;
+  --surface: #ffffff;
+  --fg: #18181b;
+  --muted: #52525b;
+  --border: rgb(24 24 27 / 0.12);
+  --accent: #4338ca;
+  --accent-fg: #ffffff;
+}
+
+.dark {
+  --bg: #09090b;
+  --surface: #141416;
+  --fg: #fafafa;
+  --muted: #a1a1aa;
+  --border: rgb(255 255 255 / 0.1);
+  --accent: #818cf8;
+  --accent-fg: #09090b;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6.5rem;
+}
+
+#contacto input,
+#contacto textarea,
+#contacto label {
+  scroll-margin-top: 6.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: 0.75rem;
+  z-index: 70;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  white-space: nowrap;
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--fg);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+.skip-link:focus {
+  clip: auto;
+  clip-path: none;
+  width: auto;
+  height: auto;
+  white-space: normal;
+}
+
+/* Hero name hierarchy — LCP candidate should stay paint-light */
+.mh-hero-name {
+  font-size: clamp(2.75rem, 8vw, 4.75rem);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  font-weight: 500;
+}
+
+.mh-hero-headline {
+  font-size: clamp(1.15rem, 2.4vw, 1.55rem);
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+}
+
+/* Soft stroke shimmer — never hides geometry (fill-mode must not start from opacity 0) */
+@keyframes mh-line-glow {
+  0%,
+  100% {
+    stroke-opacity: 0.55;
+  }
+  50% {
+    stroke-opacity: 1;
+  }
+}
+
+@keyframes mh-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.mh-diagram-line,
+.mh-node,
+.mh-pulse {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Microinteractions only after first paint; diagram is fully visible immediately */
+  .mh-diagram-line {
+    animation: mh-line-glow 3.2s ease-in-out 0.6s 2;
+  }
+
+  .mh-diagram-line-muted {
+    animation-duration: 3.6s;
+  }
+
+  .mh-pulse {
+    animation: mh-pulse 2.8s ease-in-out 0.8s infinite;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .mh-diagram:hover .mh-node-e rect {
+      stroke-width: 1.8;
+    }
+  }
+}
+
+@media (max-width: 1023px) {
+  .mh-diagram {
+    max-width: 22rem;
+  }
+}
+
+.mh-defer-paint {
+  content-visibility: auto;
+  contain-intrinsic-size: 800px;
+}

@@ -1,44 +1,19 @@
-# BeresoApi - Información de Acceso
+# BeresoApi
 
-## 🌐 Aplicación Web
+## Aplicación web
+
 **URL:** http://app.beresoft.ar:8083/login
 
-## 🔐 Credenciales de Acceso
-- **Usuario:** beresoft
-- **Contraseña:** bere2000
-- **Empresa:** Capucchino
+No se publican credenciales. Si alguna vez estuvieron en este repositorio, hay que rotarlas en el sistema de producción.
 
-## 📁 Repositorio GitHub
-**URL:** https://github.com/martohacker/BeresoApi
+## Repositorio
 
-## 🛠️ Tecnologías Utilizadas
-- **Backend:** .NET Core, C#
-- **Base de Datos:** SQL Server
-- **Arquitectura:** API REST
-- **Autenticación:** Sistema de login con sesiones
+https://github.com/martohacker/BeresoApi
 
-## 📋 Características del Proyecto
-- Sistema de gestión empresarial
-- API REST para comunicación con frontend
-- Autenticación y autorización de usuarios
-- Gestión de múltiples empresas
-- Módulos administrativos
-- Interfaz web responsive
+## Tecnologías (según el sitio público)
 
-## 🚀 Cómo Acceder
-1. Ve a http://app.beresoft.ar:8083/login
-2. Ingresa las credenciales:
-   - Usuario: `beresoft`
-   - Contraseña: `bere2000`
-   - Empresa: `Capucchino`
-3. Haz clic en "Iniciar Sesión"
+- Java, Spring Boot, SQL Server, REST API
 
-## 📝 Notas
-- ✅ **Sistema en Producción** - Funcionando activamente
-- 🌐 **Aplicación Web Publicada** - Accesible online
-- 🔐 **Credenciales de Prueba** - Para demostración
-- 📁 **Código Abierto** - Disponible en GitHub
-- 💼 **Proyecto Profesional** - Desarrollado para empresa real
+## Notas
 
----
-*Información para portfolio profesional de Martin Hacker* 
+Sistema de gestión interna con autenticación, usuarios y módulos administrativos. En producción, accesible por HTTP en puerto 8083.
