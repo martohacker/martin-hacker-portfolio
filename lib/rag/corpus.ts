@@ -40,13 +40,21 @@ export function getRagCorpus(locale?: Locale): RagChunk[] {
         locale: loc,
         kind: "job",
         text: `${item.company}. ${item.title}. ${item.dates}. ${item.body}`,
-        tags: [job.slug],
+        tags: [job.slug, ...(item.stack ?? [])],
       });
     }
 
     for (const project of projects) {
       const item = copy.projects[project.slug];
-      const extras = [item.role, item.context, item.problem, item.solution]
+      const extras = [
+        item.role,
+        item.context,
+        item.problem,
+        item.objective,
+        item.solution,
+        item.architecture,
+        ...(item.features ?? []),
+      ]
         .filter(Boolean)
         .join(" ");
       chunks.push({

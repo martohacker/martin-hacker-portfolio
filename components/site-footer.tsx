@@ -1,4 +1,4 @@
-import { social } from "@/content/shared";
+import { social, type Locale } from "@/content/shared";
 import type { LocaleCopy } from "@/content/types";
 import { BrandLink } from "./mark";
 import { GitHubIcon, LinkedInIcon } from "./social-icons";
@@ -9,7 +9,7 @@ export function SiteFooter({
   locale,
 }: {
   copy: LocaleCopy;
-  locale: string;
+  locale: Locale;
 }) {
   const name = copy.hero.name.replace(/\.$/, "");
   const items = [
@@ -23,7 +23,7 @@ export function SiteFooter({
     <footer className="border-t border-border py-10">
       <Container>
         <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
-          <BrandLink name={name} homeLabel={copy.footer.markLabel} />
+          <BrandLink name={name} homeLabel={copy.footer.markLabel} locale={locale} />
           <nav aria-label="Footer" className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted">
             {items.map((item) => (
               <a key={item.href} href={item.href} className="hover:text-fg">
@@ -40,6 +40,9 @@ export function SiteFooter({
                 href={social.github}
                 target="_blank"
                 rel="noreferrer"
+                data-analytics="social_github_click"
+                data-analytics-location="footer"
+                data-analytics-locale={locale}
                 className="inline-flex items-center gap-1.5 hover:text-fg"
               >
                 <GitHubIcon /> GitHub
@@ -48,6 +51,9 @@ export function SiteFooter({
                 href={social.linkedin}
                 target="_blank"
                 rel="noreferrer"
+                data-analytics="social_linkedin_click"
+                data-analytics-location="footer"
+                data-analytics-locale={locale}
                 className="inline-flex items-center gap-1.5 hover:text-fg"
               >
                 <LinkedInIcon /> LinkedIn

@@ -1,17 +1,55 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { MessageCircle, X } from "lucide-react";
-import type { LocaleCopy } from "@/content/types";
 import type { Locale } from "@/content/shared";
+import type { LocaleCopy } from "@/content/types";
+import { trackPortfolioEvent } from "./analytics";
 
+type AssistantLabels = NonNullable<LocaleCopy["assistant"]>;
 type Msg = { role: "user" | "assistant"; text: string; sources?: { id: string }[] };
 
+const MAX_TURNS_PER_CHAT = 8;
+
+function ChatIcon() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-4 shrink-0 text-accent"
+    >
+      <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+    </svg>
+  );
+}
+
+function CloseIcon() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-4"
+    >
+      <path d="M18 6 6 18" />
+      <path d="m6 6 12 12" />
+    </svg>
+  );
+}
+
 export function AskMartin({
-  copy,
+  assistant,
   locale,
 }: {
-  copy: LocaleCopy;
+  assistant?: AssistantLabels;
   locale: Locale;
 }) {
   const [available, setAvailable] = useState(false);
@@ -23,7 +61,6 @@ export function AskMartin({
   const dialogRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const titleId = useId();
-  const assistant = copy.assistant;
 
   useEffect(() => {
     let cancelled = false;
@@ -50,18 +87,23 @@ export function AskMartin({
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
-  async function send(text: string, labels: NonNullable<LocaleCopy["assistant"]>) {
+  const userTurns = messages.filter((m) => m.role === "user").length;
+  const reachedTurnCap = userTurns >= MAX_TURNS_PER_CHAT;
+
+  async function send(text: string, labels: AssistantLabels) {
     const message = text.trim();
-    if (!message || loading) return;
+    if (!message || loading || reachedTurnCap) return;
     setError("");
     setLoading(true);
+    const history = messages.slice(-6).map((m) => ({ role: m.role, text: m.text }));
     setMessages((prev) => [...prev, { role: "user", text: message }]);
     setInput("");
+    trackPortfolioEvent("assistant_query", { locale });
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ locale, message }),
+        body: JSON.stringify({ locale, message, history }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || labels.error);
@@ -73,8 +115,8 @@ export function AskMartin({
           sources: data.sources,
         },
       ]);
-    } catch {
-      setError(labels.error);
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : labels.error);
     } finally {
       setLoading(false);
     }
@@ -88,12 +130,15 @@ export function AskMartin({
       <button
         type="button"
         className="fixed z-40 inline-flex items-center gap-2 rounded-full border border-border bg-surface text-sm font-medium text-fg shadow-sm transition-colors hover:border-accent/40 focus-visible:outline-accent bottom-[max(0.75rem,env(safe-area-inset-bottom))] right-[max(0.75rem,env(safe-area-inset-right))] p-2.5 sm:px-3.5 sm:py-2.5"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setOpen(true);
+          trackPortfolioEvent("assistant_open", { locale });
+        }}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={a.launcher}
       >
-        <MessageCircle className="size-4 shrink-0 text-accent" aria-hidden />
+        <ChatIcon />
         <span className="hidden sm:inline">{a.launcher}</span>
       </button>
 
@@ -128,7 +173,7 @@ export function AskMartin({
                 aria-label={a.close}
                 onClick={() => setOpen(false)}
               >
-                <X className="size-4" />
+                <CloseIcon />
               </button>
             </div>
 
@@ -137,7 +182,8 @@ export function AskMartin({
                 <button
                   key={q}
                   type="button"
-                  className="rounded-full border border-border px-2.5 py-1 text-left text-[11px] text-muted transition-colors hover:border-accent/40 hover:text-fg"
+                  disabled={reachedTurnCap}
+                  className="rounded-full border border-border px-2.5 py-1 text-left text-[11px] text-muted transition-colors hover:border-accent/40 hover:text-fg disabled:opacity-50"
                   onClick={() => void send(q, a)}
                 >
                   {q}
@@ -182,7 +228,8 @@ export function AskMartin({
                 ref={inputRef}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                className="min-w-0 flex-1 rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
+                disabled={reachedTurnCap}
+                className="min-w-0 flex-1 rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-accent disabled:opacity-60"
                 placeholder={a.placeholder}
                 maxLength={500}
                 aria-label={a.placeholder}
@@ -190,7 +237,7 @@ export function AskMartin({
               />
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || reachedTurnCap}
                 className="rounded-lg bg-accent px-3 py-2 text-sm font-medium text-accent-fg disabled:opacity-60"
               >
                 {a.send}

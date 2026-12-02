@@ -31,3 +31,5 @@ review-v41/
 PORTFOLIO-V4-REVIEW.zip
 PORTFOLIO-V4.1-RELEASE-REVIEW.zip
 tmp-capture-report.json
+tmp-prod-audit/
+.vercel

@@ -1,8 +1,13 @@
 "use client";
 
-import { useState } from "react";
-import { formspreeEndpoint } from "@/content/shared";
+import { useRef, useState, useSyncExternalStore } from "react";
+import type { Locale } from "@/content/shared";
 import type { LocaleCopy } from "@/content/types";
+import { trackPortfolioEvent } from "./analytics";
+
+const emptySubscribe = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 type FieldErrors = {
   name?: string;
@@ -10,12 +15,26 @@ type FieldErrors = {
   message?: string;
 };
 
-export function ContactForm({ copy }: { copy: LocaleCopy }) {
+export function ContactForm({
+  contact,
+  locale,
+  endpoint,
+}: {
+  contact: LocaleCopy["contact"];
+  locale: Locale;
+  endpoint: string;
+}) {
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">(
     "idle",
   );
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
+  const inFlightRef = useRef(false);
+  const hydrated = useSyncExternalStore(
+    emptySubscribe,
+    getClientSnapshot,
+    getServerSnapshot,
+  );
 
   function validate(form: HTMLFormElement): FieldErrors {
     const data = new FormData(form);
@@ -23,17 +42,28 @@ export function ContactForm({ copy }: { copy: LocaleCopy }) {
     const email = String(data.get("email") ?? "").trim();
     const text = String(data.get("message") ?? "").trim();
     const next: FieldErrors = {};
-    if (!name) next.name = copy.contact.nameRequired;
-    if (!email) next.email = copy.contact.emailRequired;
+    if (!name) next.name = contact.nameRequired;
+    if (!email) next.email = contact.emailRequired;
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      next.email = copy.contact.emailInvalid;
+      next.email = contact.emailInvalid;
     }
-    if (!text) next.message = copy.contact.messageRequired;
+    if (!text) next.message = contact.messageRequired;
     return next;
+  }
+
+  function clearFieldError(field: keyof FieldErrors) {
+    if (!errors[field]) return;
+    setErrors((prev) => {
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
   }
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (inFlightRef.current || status === "sending") return;
+
     const form = event.currentTarget;
     const honeypot = (
       form.elements.namedItem("company") as HTMLInputElement | null
@@ -55,22 +85,36 @@ export function ContactForm({ copy }: { copy: LocaleCopy }) {
       return;
     }
 
+    inFlightRef.current = true;
     setStatus("sending");
-    setMessage(copy.contact.sending);
+    setMessage(contact.sending);
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15_000);
 
     try {
-      const response = await fetch(formspreeEndpoint, {
+      const response = await fetch(endpoint, {
         method: "POST",
         body: new FormData(form),
         headers: { Accept: "application/json" },
+        signal: controller.signal,
       });
-      if (!response.ok) throw new Error("form-error");
+      if (!response.ok) {
+        setStatus("error");
+        setMessage(contact.error);
+        return;
+      }
       setStatus("success");
-      setMessage(copy.contact.success);
+      setMessage(contact.success);
       form.reset();
+      setErrors({});
+      trackPortfolioEvent("contact_submit_success", { locale });
     } catch {
       setStatus("error");
-      setMessage(copy.contact.error);
+      setMessage(contact.networkError);
+    } finally {
+      clearTimeout(timeoutId);
+      inFlightRef.current = false;
     }
   }
 
@@ -78,7 +122,12 @@ export function ContactForm({ copy }: { copy: LocaleCopy }) {
     "w-full rounded-lg border border-border bg-surface px-3 py-3 text-base text-fg outline-none focus:border-accent";
 
   return (
-    <form className="grid gap-5" onSubmit={onSubmit} noValidate>
+    <form
+      className="grid gap-5"
+      onSubmit={onSubmit}
+      noValidate
+      data-hydrated={hydrated ? "true" : "false"}
+    >
       <input
         type="text"
         name="company"
@@ -89,7 +138,7 @@ export function ContactForm({ copy }: { copy: LocaleCopy }) {
       />
       <div className="grid gap-1.5">
         <label htmlFor="contact-name" className="text-sm font-medium">
-          {copy.contact.name}
+          {contact.name}
         </label>
         <input
           id="contact-name"
@@ -98,6 +147,7 @@ export function ContactForm({ copy }: { copy: LocaleCopy }) {
           aria-invalid={Boolean(errors.name)}
           aria-describedby={errors.name ? "contact-name-error" : undefined}
           className={field}
+          onChange={() => clearFieldError("name")}
         />
         {errors.name ? (
           <p id="contact-name-error" className="text-sm text-red-500">
@@ -107,7 +157,7 @@ export function ContactForm({ copy }: { copy: LocaleCopy }) {
       </div>
       <div className="grid gap-1.5">
         <label htmlFor="contact-email" className="text-sm font-medium">
-          {copy.contact.email}
+          {contact.email}
         </label>
         <input
           id="contact-email"
@@ -117,6 +167,7 @@ export function ContactForm({ copy }: { copy: LocaleCopy }) {
           aria-invalid={Boolean(errors.email)}
           aria-describedby={errors.email ? "contact-email-error" : undefined}
           className={field}
+          onChange={() => clearFieldError("email")}
         />
         {errors.email ? (
           <p id="contact-email-error" className="text-sm text-red-500">
@@ -126,7 +177,7 @@ export function ContactForm({ copy }: { copy: LocaleCopy }) {
       </div>
       <div className="grid gap-1.5">
         <label htmlFor="contact-message" className="text-sm font-medium">
-          {copy.contact.message}
+          {contact.message}
         </label>
         <textarea
           id="contact-message"
@@ -135,6 +186,7 @@ export function ContactForm({ copy }: { copy: LocaleCopy }) {
           aria-invalid={Boolean(errors.message)}
           aria-describedby={errors.message ? "contact-message-error" : undefined}
           className={`resize-y ${field}`}
+          onChange={() => clearFieldError("message")}
         />
         {errors.message ? (
           <p id="contact-message-error" className="text-sm text-red-500">
@@ -143,11 +195,11 @@ export function ContactForm({ copy }: { copy: LocaleCopy }) {
         ) : null}
       </div>
       <button
-        type="submit"
+        type={hydrated ? "submit" : "button"}
         disabled={status === "sending"}
         className="mt-1 inline-flex min-h-11 items-center justify-self-start rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-accent-fg disabled:opacity-60"
       >
-        {status === "sending" ? copy.contact.sending : copy.contact.send}
+        {status === "sending" ? contact.sending : contact.send}
       </button>
       <p
         className={`min-h-5 text-sm font-medium ${

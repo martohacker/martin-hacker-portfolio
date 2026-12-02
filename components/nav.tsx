@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useLocale } from "next-intl";
-import { Menu, X } from "lucide-react";
+import type { Locale } from "@/content/shared";
+import type { LocaleCopy } from "@/content/types";
 import { BrandLink } from "./mark";
 import { LocaleSwitch } from "./locale-switch";
 import { ThemeToggle } from "./theme-toggle";
-import type { LocaleCopy } from "@/content/types";
 
 const links = [
   { hash: "#trabajo" as const, key: "work" as const },
@@ -16,37 +15,68 @@ const links = [
   { hash: "#contacto" as const, key: "contact" as const },
 ];
 
-export function Nav({ copy }: { copy: LocaleCopy }) {
+export function Nav({
+  locale,
+  brandName,
+  homeLabel,
+  labels,
+}: {
+  locale: Locale;
+  brandName: string;
+  homeLabel: string;
+  labels: LocaleCopy["nav"];
+}) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState<string>("");
-  const locale = useLocale();
   const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
+    const raf = requestAnimationFrame(onScroll);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   useEffect(() => {
-    const ids = links.map((item) => item.hash.slice(1));
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible?.target.id) setActive(`#${visible.target.id}`);
-      },
-      { rootMargin: "-45% 0px -50% 0px", threshold: [0, 0.25, 0.5] },
-    );
-    for (const id of ids) {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
+    let observer: IntersectionObserver | null = null;
+    let idleId: number | null = null;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+
+    const setup = () => {
+      const ids = links.map((item) => item.hash.slice(1));
+      observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+          if (visible?.target.id) setActive(`#${visible.target.id}`);
+        },
+        { rootMargin: "-45% 0px -50% 0px", threshold: [0, 0.25, 0.5] },
+      );
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el) observer.observe(el);
+      }
+    };
+
+    if ("requestIdleCallback" in window) {
+      idleId = window.requestIdleCallback(setup, { timeout: 600 });
+    } else {
+      timerId = setTimeout(setup, 200);
     }
-    return () => observer.disconnect();
+
+    return () => {
+      if (idleId !== null && "cancelIdleCallback" in window) {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timerId !== null) clearTimeout(timerId);
+      observer?.disconnect();
+    };
   }, []);
 
   useEffect(() => {
@@ -79,8 +109,6 @@ export function Nav({ copy }: { copy: LocaleCopy }) {
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const name = copy.hero.name.replace(/\.$/, "");
-
   return (
     <header
       ref={headerRef}
@@ -88,7 +116,7 @@ export function Nav({ copy }: { copy: LocaleCopy }) {
       style={{ borderColor: scrolled ? "var(--border)" : "transparent" }}
     >
       <div className="mx-auto flex h-16 w-[min(1120px,100%-2rem)] items-center justify-between gap-4">
-        <BrandLink name={name} homeLabel={copy.footer.markLabel} />
+        <BrandLink name={brandName} homeLabel={homeLabel} locale={locale} />
         <nav className="hidden items-center gap-0.5 md:flex" aria-label="Primary">
           {links.map((item) => (
             <a
@@ -99,20 +127,20 @@ export function Nav({ copy }: { copy: LocaleCopy }) {
                 active === item.hash ? "text-fg" : "text-muted hover:text-fg"
               }`}
             >
-              {copy.nav[item.key]}
+              {labels[item.key]}
             </a>
           ))}
-          <LocaleSwitch label={copy.nav.localeLabel} />
+          <LocaleSwitch locale={locale} label={labels.localeLabel} />
           <ThemeToggle
-            labelLight={copy.nav.themeLight}
-            labelDark={copy.nav.themeDark}
+            labelLight={labels.themeLight}
+            labelDark={labels.themeDark}
           />
         </nav>
         <div className="flex items-center gap-1 md:hidden">
-          <LocaleSwitch label={copy.nav.localeLabel} />
+          <LocaleSwitch locale={locale} label={labels.localeLabel} />
           <ThemeToggle
-            labelLight={copy.nav.themeLight}
-            labelDark={copy.nav.themeDark}
+            labelLight={labels.themeLight}
+            labelDark={labels.themeDark}
           />
           <button
             ref={menuButtonRef}
@@ -120,10 +148,36 @@ export function Nav({ copy }: { copy: LocaleCopy }) {
             className="inline-flex size-9 items-center justify-center rounded-lg"
             aria-expanded={open}
             aria-controls="mobile-nav"
-            aria-label={open ? copy.nav.closeMenu : copy.nav.openMenu}
+            aria-label={open ? labels.closeMenu : labels.openMenu}
             onClick={() => setOpen((v) => !v)}
           >
-            {open ? <X className="size-4" /> : <Menu className="size-4" />}
+            {open ? (
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="size-4"
+                aria-hidden="true"
+              >
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            ) : (
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="size-4"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16M4 6h16M4 18h16" />
+              </svg>
+            )}
           </button>
         </div>
       </div>
@@ -140,7 +194,7 @@ export function Nav({ copy }: { copy: LocaleCopy }) {
                   className="block rounded-lg px-2 py-2.5 text-sm text-muted hover:text-fg"
                   onClick={() => setOpen(false)}
                 >
-                  {copy.nav[item.key]}
+                  {labels[item.key]}
                 </a>
               </li>
             ))}

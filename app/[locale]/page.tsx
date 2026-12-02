@@ -1,10 +1,15 @@
 import Image from "next/image";
-import { setRequestLocale } from "next-intl/server";
+import Link from "next/link";
+import { notFound } from "next/navigation";
 import { getCopy } from "@/content";
 import {
+  certifications,
   featuredProjects,
+  formspreeEndpoint,
   jobs,
+  locales,
   moreProjects,
+  recommendations,
   serviceIds,
   skillGroups,
   social,
@@ -19,8 +24,9 @@ import { HeroDiagram } from "@/components/hero-diagram";
 import { ProjectCard } from "@/components/project-card";
 import { ServiceIcon, SkillIcon } from "@/components/section-icons";
 import { GitHubIcon, LinkedInIcon } from "@/components/social-icons";
-import { Link } from "@/i18n/navigation";
+import { Tag } from "@/components/tag";
 import {
+  cvFileName,
   cvHref,
   employerLogoSrc,
   getWorkMedia,
@@ -35,20 +41,28 @@ export default async function HomePage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  setRequestLocale(locale);
-  const copy = getCopy(locale as Locale);
+  if (!locales.includes(locale as Locale)) notFound();
   const localeKey = locale as Locale;
+  const copy = getCopy(localeKey);
   const cvExists = hasCv(localeKey);
   const cvUrl = cvHref(localeKey);
+  const cvDownloadName = cvFileName(localeKey);
   const portrait = hasPortrait() ? portraitSrc() : null;
   const featured = featuredProjects();
   const lead = featured.find((p) => p.featuredLead) ?? featured[0];
   const rest = featured.filter((p) => p.slug !== lead.slug);
   const extra = moreProjects();
+  const cardLabels = {
+    live: copy.work.live,
+    prototype: copy.work.prototype,
+    privateCase: copy.work.privateCase,
+    viewCase: copy.work.viewCase,
+    viewSite: copy.work.viewSite,
+  };
 
   return (
     <>
-      <JsonLd locale={locale as Locale} />
+      <JsonLd locale={localeKey} />
       <Section className="pt-14 sm:pt-16 lg:pt-20">
         <Container>
           <div className="grid items-center gap-10 lg:grid-cols-[1.12fr_0.88fr] lg:gap-14">
@@ -66,19 +80,46 @@ export default async function HomePage({
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Button href="#trabajo">{copy.hero.ctaWork}</Button>
                 {cvExists && cvUrl ? (
-                  <Button href={cvUrl} variant="ghost" external>
+                  <Button
+                    href={cvUrl}
+                    variant="ghost"
+                    download={cvDownloadName}
+                    analytics="cv_download"
+                    analyticsLocation="hero"
+                    analyticsLocale={localeKey}
+                  >
                     {copy.hero.cv}
                   </Button>
                 ) : (
-                  <Button href="#contacto" variant="ghost">
+                  <Button
+                    href="#contacto"
+                    variant="ghost"
+                    analytics="contact_cta_click"
+                    analyticsLocation="hero"
+                    analyticsLocale={localeKey}
+                  >
                     {copy.hero.ctaContact}
                   </Button>
                 )}
-                <Button href={social.github} variant="text" external>
+                <Button
+                  href={social.github}
+                  variant="text"
+                  external
+                  analytics="social_github_click"
+                  analyticsLocation="hero"
+                  analyticsLocale={localeKey}
+                >
                   <GitHubIcon />
                   {copy.hero.github}
                 </Button>
-                <Button href={social.linkedin} variant="text" external>
+                <Button
+                  href={social.linkedin}
+                  variant="text"
+                  external
+                  analytics="social_linkedin_click"
+                  analyticsLocation="hero"
+                  analyticsLocale={localeKey}
+                >
                   <LinkedInIcon />
                   {copy.hero.linkedin}
                 </Button>
@@ -134,7 +175,7 @@ export default async function HomePage({
               {copy.work.title}
             </h2>
             <Link
-              href="/work"
+              href={`/${localeKey}/work`}
               className="text-sm text-accent transition-colors hover:text-fg"
             >
               {copy.nav.catalog}
@@ -142,8 +183,10 @@ export default async function HomePage({
           </div>
           <div className="grid gap-5">
             <ProjectCard
+              locale={localeKey}
               project={lead}
-              copy={copy}
+              local={copy.projects[lead.slug]}
+              labels={cardLabels}
               lead
               media={getWorkMedia(lead.slug)}
             />
@@ -151,8 +194,10 @@ export default async function HomePage({
               {rest.map((project) => (
                 <ProjectCard
                   key={project.slug}
+                  locale={localeKey}
                   project={project}
-                  copy={copy}
+                  local={copy.projects[project.slug]}
+                  labels={cardLabels}
                   media={getWorkMedia(project.slug)}
                 />
               ))}
@@ -180,8 +225,10 @@ export default async function HomePage({
                     <div className="flex shrink-0 gap-3 text-sm">
                       {project.hasCaseStudy ? (
                         <Link
-                          href={`/work/${project.slug}`}
+                          href={`/${localeKey}/work/${project.slug}`}
                           className="text-accent hover:underline"
+                          data-analytics="project_case_click"
+                          data-analytics-slug={project.slug}
                         >
                           {copy.work.viewCase}
                         </Link>
@@ -192,6 +239,8 @@ export default async function HomePage({
                           target="_blank"
                           rel="noreferrer"
                           className="text-accent hover:underline"
+                          data-analytics="project_live_click"
+                          data-analytics-slug={project.slug}
                         >
                           {copy.work.viewSite}
                         </a>
@@ -251,6 +300,13 @@ export default async function HomePage({
                       <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
                         {item.body}
                       </p>
+                      {item.stack?.length ? (
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                          {item.stack.map((tech) => (
+                            <Tag key={tech}>{tech}</Tag>
+                          ))}
+                        </div>
+                      ) : null}
                     </div>
                   </div>
                 </li>
@@ -285,6 +341,62 @@ export default async function HomePage({
               ))}
             </div>
           </div>
+
+          {certifications.length > 0 ? (
+            <div className="mt-12 border-t border-border pt-10">
+              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+                {copy.experience.certificationsTitle}
+              </p>
+              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                {certifications.map((cert) => (
+                  <li
+                    key={cert.id}
+                    className="rounded-xl border border-border bg-bg p-4 text-sm"
+                  >
+                    <p className="font-medium text-fg">{cert.title[localeKey]}</p>
+                    <p className="mt-1 text-xs text-muted">
+                      {cert.issuer}
+                      {cert.date ? ` · ${cert.date}` : ""}
+                    </p>
+                    {cert.credentialUrl ? (
+                      <a
+                        href={cert.credentialUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-2 inline-block text-xs text-accent hover:underline"
+                      >
+                        {copy.work.viewSite}
+                      </a>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          {recommendations.length > 0 ? (
+            <div className="mt-12 border-t border-border pt-10">
+              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+                {copy.experience.recommendationsTitle}
+              </p>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                {recommendations.map((rec) => (
+                  <blockquote
+                    key={rec.id}
+                    className="rounded-xl border border-border bg-bg p-5 text-sm"
+                  >
+                    <p className="leading-relaxed text-muted">
+                      “{rec.quote[localeKey]}”
+                    </p>
+                    <footer className="mt-3 text-xs text-fg">
+                      <span className="font-medium">{rec.author}</span>
+                      <span className="text-muted"> · {rec.role[localeKey]}</span>
+                    </footer>
+                  </blockquote>
+                ))}
+              </div>
+            </div>
+          ) : null}
         </Container>
       </Section>
 
@@ -315,6 +427,9 @@ export default async function HomePage({
                 <a
                   href="#contacto"
                   className="mt-5 inline-block text-sm text-accent transition-colors hover:text-fg"
+                  data-analytics="contact_cta_click"
+                  data-analytics-location="services"
+                  data-analytics-locale={localeKey}
                 >
                   {copy.services.cta}
                 </a>
@@ -387,7 +502,14 @@ export default async function HomePage({
               <p className="mt-2 text-sm text-muted">{copy.about.soft}</p>
               {cvExists && cvUrl ? (
                 <p className="mt-6">
-                  <Button href={cvUrl} variant="ghost" external>
+                  <Button
+                    href={cvUrl}
+                    variant="ghost"
+                    download={cvDownloadName}
+                    analytics="cv_download"
+                    analyticsLocation="about"
+                    analyticsLocale={localeKey}
+                  >
                     {copy.hero.cv}
                   </Button>
                 </p>
@@ -416,7 +538,7 @@ export default async function HomePage({
         </Container>
       </Section>
 
-      <Section id="contacto" className="mh-defer-paint pb-24">
+      <Section id="contacto" className="pb-24">
         <Container>
           <div className="overflow-hidden rounded-2xl border border-border bg-surface">
             <div className="grid gap-0 md:grid-cols-[1.05fr_0.95fr]">
@@ -455,6 +577,9 @@ export default async function HomePage({
                     target="_blank"
                     rel="noreferrer"
                     className="text-accent hover:underline"
+                    data-analytics="social_github_click"
+                    data-analytics-location="contact"
+                    data-analytics-locale={localeKey}
                   >
                     GitHub
                   </a>
@@ -463,6 +588,9 @@ export default async function HomePage({
                     target="_blank"
                     rel="noreferrer"
                     className="text-accent hover:underline"
+                    data-analytics="social_linkedin_click"
+                    data-analytics-location="contact"
+                    data-analytics-locale={localeKey}
                   >
                     LinkedIn
                   </a>
@@ -471,13 +599,20 @@ export default async function HomePage({
                     target="_blank"
                     rel="noreferrer"
                     className="text-accent hover:underline"
+                    data-analytics="social_whatsapp_click"
+                    data-analytics-location="contact"
+                    data-analytics-locale={localeKey}
                   >
                     WhatsApp
                   </a>
                 </div>
               </div>
               <div className="bg-bg/40 p-7 sm:p-10">
-                <ContactForm copy={copy} />
+                <ContactForm
+                  contact={copy.contact}
+                  locale={localeKey}
+                  endpoint={formspreeEndpoint}
+                />
               </div>
             </div>
           </div>

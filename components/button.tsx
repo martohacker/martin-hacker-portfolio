@@ -1,4 +1,4 @@
-import { Link } from "@/i18n/navigation";
+import Link from "next/link";
 
 const base =
   "inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors duration-150";
@@ -14,7 +14,11 @@ type Props = {
   variant?: keyof typeof variants;
   children: React.ReactNode;
   external?: boolean;
+  download?: string | boolean;
   className?: string;
+  analytics?: string;
+  analyticsLocation?: string;
+  analyticsLocale?: string;
 };
 
 export function Button({
@@ -22,11 +26,22 @@ export function Button({
   variant = "primary",
   children,
   external,
+  download,
   className = "",
+  analytics,
+  analyticsLocation,
+  analyticsLocale,
 }: Props) {
   const cls = `${base} ${variants[variant]} ${className}`.trim();
+  const dataProps = {
+    ...(analytics ? { "data-analytics": analytics } : {}),
+    ...(analyticsLocation ? { "data-analytics-location": analyticsLocation } : {}),
+    ...(analyticsLocale ? { "data-analytics-locale": analyticsLocale } : {}),
+  };
+
   if (
     external ||
+    download ||
     href.startsWith("#") ||
     href.startsWith("mailto:") ||
     href.startsWith("tel:")
@@ -35,14 +50,16 @@ export function Button({
       <a
         href={href}
         className={cls}
-        {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+        {...(download ? { download } : {})}
+        {...(external && !download ? { target: "_blank", rel: "noreferrer" } : {})}
+        {...dataProps}
       >
         {children}
       </a>
     );
   }
   return (
-    <Link href={href} className={cls}>
+    <Link href={href} className={cls} {...dataProps}>
       {children}
     </Link>
   );

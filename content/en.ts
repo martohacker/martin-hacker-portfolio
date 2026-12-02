@@ -4,9 +4,12 @@ const en: LocaleCopy = {
   meta: {
     title: "Martin Hacker | Full Stack Developer",
     description:
-      "Portfolio of Martin Hacker, Full Stack Developer. Enterprise systems, digital products, integrations, automation and applied AI.",
+      "Portfolio of Martin Hacker, Full Stack Developer: enterprise software, web applications, backend APIs, systems integration, automation and applied AI.",
     ogTitle: "Martin Hacker — Full Stack Developer",
     siteName: "Martin Hacker",
+    catalogTitle: "Work | Martin Hacker",
+    catalogDescription:
+      "Full project catalog across web development, enterprise software, integrations, automation and applied AI.",
   },
   nav: {
     skip: "Skip to content",
@@ -26,7 +29,7 @@ const en: LocaleCopy = {
     eyebrow: "Full Stack Developer",
     name: "Martin Hacker.",
     headline: "Enterprise software, digital products and integrations.",
-    lead: "I design and build internal systems, APIs, automation, and applied AI when the problem calls for it.",
+    lead: "I design and build internal systems, APIs, process automation, and applied AI solutions when the problem calls for it.",
     ctaWork: "View selected work",
     ctaContact: "Contact",
     github: "GitHub",
@@ -55,11 +58,21 @@ const en: LocaleCopy = {
       "Explore my projects in software development, integrations, automation and applied AI.",
     back: "Work",
     related: "Related work",
+    previousCase: "Previous case",
+    nextCase: "Next case",
     contactCta: "Start a conversation",
     role: "Role",
     context: "Context",
     problem: "Problem",
-    solution: "Solution",
+    objective: "Objective",
+    solution: "Implemented solution",
+    architecture: "Architecture",
+    features: "Confirmed capabilities",
+    technicalDecisions: "Technical decisions",
+    challenges: "Implementation challenges",
+    deliverableStatus: "Project status",
+    videoHeading: "Walkthrough",
+    videoPlay: "Play demo",
     openImage: "Enlarge image",
     closeImage: "Close",
     imageOverview: "Overview",
@@ -83,6 +96,8 @@ const en: LocaleCopy = {
     freelanceSubtitle: "BereSoft and Inteligencia Legal",
     employment: "Employment",
     independent: "Independent",
+    certificationsTitle: "Certifications",
+    recommendationsTitle: "Recommendations",
   },
   services: {
     eyebrow: "Services",
@@ -110,14 +125,15 @@ const en: LocaleCopy = {
   },
   contact: {
     title: "Shall we build something together?",
-    lead: "If you have a product or a process you want to automate or make smarter, send a message.",
+    lead: "If you are hiring a full stack developer or need help with an integration, automation or web product, send a message.",
     name: "Name",
     email: "Email",
     message: "Message",
     send: "Send",
     sending: "Sending…",
     success: "Message sent. I will get back to you shortly.",
-    error: "Could not send. Try again or email me directly.",
+    error: "Could not submit the form. Try again or email me directly.",
+    networkError: "Network error while sending. Check your connection or email me directly.",
     location: "Buenos Aires, Argentina",
     nameRequired: "Please enter your name.",
     emailRequired: "Please enter your email.",
@@ -156,12 +172,38 @@ const en: LocaleCopy = {
       summary:
         "Web catalog with per-customer carts, automatic discounts and order sync with an ERP.",
       linkLabel: "View site",
-      role: "Full-stack development of the catalog and order integration.",
-      context: "A live commerce site for an import company.",
+      role: "Full-stack development of the web catalog and order integration layer.",
+      context:
+        "B2B commerce platform in production for a wholesale importer, published at dys-importadora.com.",
       problem:
-        "The catalog had to follow per-customer commercial rules, not a generic cart.",
+        "A generic off-the-shelf cart could not enforce customer-specific commercial terms or hand orders cleanly into internal operations.",
+      objective:
+        "Deliver a catalog and ordering experience tailored to wholesale purchasing, applying per-customer discounts and syncing orders with the ERP.",
       solution:
-        "A web catalog with per-customer carts, automatic discounts and ERP order sync, built with React, Node.js, Express and SQL.",
+        "Web application built with React on the frontend and a Node.js + Express API backed by SQL to manage catalog browsing, account-level pricing rules and ERP order synchronization.",
+      architecture:
+        "Clear separation between the React catalog storefront, commercial-rules API and SQL persistence synced with the ERP.",
+      architectureSteps: [
+        { label: "React Catalog", detail: "Product browsing and customer-scoped cart." },
+        { label: "Node / Express API", detail: "Commercial rules and automatic discounts." },
+        { label: "SQL & ERP Sync", detail: "Order persistence and operational sync." },
+      ],
+      features: [
+        "Product catalog browsing.",
+        "Customer-scoped shopping cart.",
+        "Automatic discount calculation based on commercial rules.",
+        "Order synchronization with the ERP.",
+      ],
+      technicalDecisions: [
+        "Implement custom commercial rules and order handling instead of forcing a generic cart.",
+        "Keep a public storefront catalog while account-specific operations require customer login.",
+      ],
+      challenges:
+        "Aligning account-level discount rules with the order format expected by the ERP.",
+      deliverableStatus:
+        "Live in production (dys-importadora.com).",
+      attributionNote:
+        "Public screenshots capture the guest catalog storefront; account-level ordering requires customer login.",
     },
     "chatbot-inmobiliario-rag": {
       kicker: "Applied AI",
@@ -169,13 +211,36 @@ const en: LocaleCopy = {
       summary:
         "Conversational assistant with scraping and RAG, using the client’s site content as the knowledge base.",
       privateLabel: "Private case",
-      role: "Design and implementation of the assistant and retrieval pipeline.",
+      role: "Design and implementation of the conversational assistant and retrieval pipeline.",
       context:
-        "A Q&A product over a real-estate site’s own content. No public screenshots, by agreement with the client.",
+        "Built under Inteligencia Legal for a real-estate client. Kept private by agreement with the client.",
       problem:
-        "Generic answers were useless: replies had to use the client’s published information.",
+        "Generic responses fail because they do not reflect the client’s published inventory and site content.",
+      objective:
+        "Enable conversational Q&A grounded strictly in the client’s published website content.",
       solution:
-        "A conversational assistant with scraping and RAG over the site content as the knowledge base.",
+        "Site-scraping pipeline feeding a structured knowledge base, paired with contextual retrieval (RAG) ahead of each answer.",
+      architecture:
+        "Site scraping ingestion, knowledge base structuring and query-time contextual retrieval.",
+      architectureSteps: [
+        { label: "Site Scraping", detail: "Extracts published content from the client’s site." },
+        { label: "Knowledge Base", detail: "Structured content available for retrieval." },
+        { label: "RAG Retrieval", detail: "Selects relevant context per user question." },
+        { label: "Grounded Answer", detail: "Replies constrained to client site content." },
+      ],
+      features: [
+        "Content extraction from the client’s website via scraping.",
+        "Contextual retrieval (RAG) ahead of answer generation.",
+        "Conversational UI focused on questions over published content.",
+      ],
+      technicalDecisions: [
+        "Source the knowledge base directly from the client’s published website via scraping.",
+        "Constrain answers to retrieved chunks instead of generic model text.",
+      ],
+      challenges:
+        "Structuring varied web markup into clean chunks that match open-ended user queries.",
+      deliverableStatus:
+        "Private case by client agreement (no public URL or screenshots).",
     },
     arcoiris: {
       kicker: "Web",
@@ -183,12 +248,25 @@ const en: LocaleCopy = {
       summary:
         "Live WordPress corporate site for nursing homes, focused on clear services and contact.",
       linkLabel: "View site",
-      role: "Corporate site refresh.",
+      role: "Full corporate website refresh in production.",
       context:
-        "This portfolio shows the WordPress site in production. An unpublished Next.js build is not presented here.",
-      problem: "Services and contact needed to be easy to understand.",
+        "Institutional site for nursing home residences (geriatricoarcoiris.com.ar). Shows the live WordPress build.",
+      problem:
+        "The site needed to present institutional services clearly and make direct contact simple for families.",
+      objective:
+        "Organize the digital presence around clear services and straightforward contact.",
       solution:
-        "A full refresh of the corporate site, shipped with WordPress, HTML and CSS.",
+        "Full refresh on WordPress with custom HTML and CSS structuring institutional services and contact channels.",
+      features: [
+        "Clear presentation of nursing-home services.",
+        "Layout focused on direct family inquiries.",
+        "Published on WordPress with custom HTML and CSS.",
+      ],
+      technicalDecisions: [
+        "Deliver on WordPress to support straightforward content updates rather than showcasing an unpublished custom app.",
+      ],
+      deliverableStatus:
+        "Live in production (geriatricoarcoiris.com.ar).",
     },
     "buscador-judicial": {
       kicker: "Applied AI",
@@ -210,13 +288,33 @@ const en: LocaleCopy = {
       summary:
         "REST API and internal management app with authentication, users and admin modules.",
       privateLabel: "Internal system",
-      role: "REST API and management app development.",
+      role: "REST API and internal management web app development.",
       context:
-        "Internal system (Java, Spring Boot, SQL Server). The HTTP port-8083 login and the public repo are not linked here: the repo returned 404 and the endpoint has no TLS.",
+        "Internal business system associated with BereSoft. The unencrypted HTTP port-8083 URL and 404 repo are omitted intentionally for security hygiene.",
       problem:
-        "Internal operations needed authentication, users and admin modules on an API.",
+        "Internal operations needed authentication, user management and admin modules behind a single API.",
+      objective:
+        "Provide a structured REST API and web administration panel backed by SQL Server.",
       solution:
-        "A REST API and web management app with authentication, users and admin modules.",
+        "Java and Spring Boot backend connected to SQL Server, exposing REST endpoints for user authentication, user management and internal admin modules.",
+      architecture:
+        "Web admin client communicating over REST endpoints with the backend service layer and SQL Server.",
+      architectureSteps: [
+        { label: "Web Client", detail: "Admin interface and user login." },
+        { label: "REST API", detail: "Auth, user management and admin endpoints." },
+        { label: "SQL Server", detail: "Centralized relational persistence." },
+      ],
+      features: [
+        "User authentication and access control.",
+        "Internal administration modules.",
+        "REST API separation between backend and client.",
+      ],
+      technicalDecisions: [
+        "Decouple internal management workflows behind a dedicated REST API on SQL Server.",
+        "Avoid linking unencrypted HTTP endpoints and keep historical credentials out of the working tree.",
+      ],
+      deliverableStatus:
+        "Private internal system (no public demo linked).",
     },
     beresoft: {
       kicker: "Web",
@@ -224,12 +322,25 @@ const en: LocaleCopy = {
       summary:
         "Corporate website for a custom-software company, aimed at digital presence and inbound leads.",
       linkLabel: "View site",
-      role: "Corporate site development.",
+      role: "Front-end design and development of the corporate site.",
       context:
-        "Public site for BereSoft, a custom-software company. The previously linked repository is not publicly available.",
-      problem: "The company needed a clear digital presence to capture inquiries.",
+        "Corporate website for BereSoft (beresoft.com.ar), presenting custom software built around client processes.",
+      problem:
+        "The company needed a clear digital showcase explaining custom software delivery and capturing business leads.",
+      objective:
+        "Build a lightweight responsive corporate site highlighting services, company philosophy and direct inquiry channels.",
       solution:
-        "A responsive corporate site in HTML, CSS and JavaScript, live at beresoft.com.ar.",
+        "Responsive HTML, CSS and JavaScript site structured around Home, Services, About and Contact, focused on business lead capture.",
+      features: [
+        "Service-oriented layout for custom software and inbound business leads.",
+        "Clear institutional sections (Home, Services, About and Contact).",
+        "Responsive presentation across desktop and mobile.",
+      ],
+      technicalDecisions: [
+        "Ship with clean HTML, CSS and JavaScript without heavy runtime overhead.",
+      ],
+      deliverableStatus:
+        "Live in production (beresoft.com.ar).",
     },
     mainshop: {
       kicker: "Commerce",
@@ -251,19 +362,22 @@ const en: LocaleCopy = {
       company: "Garantizar SGR",
       title: "Full Stack Developer",
       dates: "June 2024 — Present",
-      body: "Development and maintenance of the internal system, new features with .NET and JavaScript, functional testing and evolutionary support.",
+      body: "Development and evolutionary maintenance of the internal system: new features with .NET and JavaScript, functional testing and ongoing support for core operations.",
+      stack: [".NET", "JavaScript", "Functional testing"],
     },
     nextcommerce: {
       company: "NextCommerce",
       title: "Full Stack Developer",
       dates: "Oct 2023 — Jun 2024",
-      body: "E-commerce solutions for different clients with Next.js, React.js, Node.js and ASP.NET.",
+      body: "E-commerce development for multiple clients combining Next.js and React.js frontends with Node.js and ASP.NET backend services.",
+      stack: ["Next.js", "React.js", "Node.js", "ASP.NET"],
     },
     ey: {
       company: "Ernst & Young",
       title: "Automation / QA Developer",
       dates: "Feb 2022 — Oct 2023",
-      body: "Banking process automation and testing with Blue Prism, Selenium, Karate and Java.",
+      body: "Banking process automation and quality assurance with automated testing in Blue Prism, Selenium, Karate and Java.",
+      stack: ["Java", "Blue Prism", "Selenium", "Karate"],
     },
   },
   freelance: {

@@ -135,6 +135,26 @@ export const jobs: JobShared[] = [
   { slug: "ey" },
 ];
 
+export type CertificationItem = {
+  id: string;
+  title: Record<Locale, string>;
+  issuer: string;
+  date?: string;
+  credentialUrl?: string;
+};
+
+export type RecommendationItem = {
+  id: string;
+  author: string;
+  role: Record<Locale, string>;
+  quote: Record<Locale, string>;
+  sourceUrl?: string;
+};
+
+/** Optional verified credentials & recommendations; kept empty until owner confirms entries. */
+export const certifications: CertificationItem[] = [];
+export const recommendations: RecommendationItem[] = [];
+
 export const education = [
   { slug: "uade", years: "2022 — Actualidad" },
   { slug: "ort", years: "2017 — 2021" },

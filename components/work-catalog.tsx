@@ -1,22 +1,37 @@
 "use client";
 
 import { useMemo } from "react";
-import { usePathname, useRouter } from "@/i18n/navigation";
-import { useSearchParams } from "next/navigation";
-import type { ProjectShared } from "@/content/shared";
-import { catalogFilters, projectMatchesFilter, type CatalogFilter } from "@/content/shared";
-import type { LocaleCopy } from "@/content/types";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import {
+  catalogFilters,
+  projectMatchesFilter,
+  type CatalogFilter,
+  type Locale,
+  type ProjectShared,
+} from "@/content/shared";
+import type { LocaleCopy, ProjectCopy } from "@/content/types";
 import type { WorkMediaItem } from "@/lib/assets";
-import { ProjectCard } from "./project-card";
+import { trackPortfolioEvent } from "./analytics";
+import { ProjectCard, type ProjectCardLabels } from "./project-card";
 
 export type CatalogProject = ProjectShared & { media: WorkMediaItem[] };
 
+export type WorkCatalogLabels = ProjectCardLabels & {
+  filtersLabel: string;
+  filterEmpty: string;
+  filters: LocaleCopy["work"]["filters"];
+};
+
 export function WorkCatalog({
+  locale,
   projects,
-  copy,
+  projectCopy,
+  labels,
 }: {
+  locale: Locale;
   projects: CatalogProject[];
-  copy: LocaleCopy;
+  projectCopy: Record<ProjectShared["slug"], ProjectCopy>;
+  labels: WorkCatalogLabels;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -37,6 +52,7 @@ export function WorkCatalog({
     else params.set("cat", next);
     const qs = params.toString();
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    trackPortfolioEvent("catalog_filter_change", { category: next, locale });
   }
 
   return (
@@ -44,7 +60,7 @@ export function WorkCatalog({
       <div
         className="mt-8 flex flex-wrap gap-2"
         role="tablist"
-        aria-label={copy.work.filtersLabel}
+        aria-label={labels.filtersLabel}
       >
         {catalogFilters.map((id) => {
           const selected = active === id;
@@ -61,7 +77,7 @@ export function WorkCatalog({
               }`}
               onClick={() => setFilter(id)}
             >
-              {copy.work.filters[id]}
+              {labels.filters[id]}
             </button>
           );
         })}
@@ -69,17 +85,20 @@ export function WorkCatalog({
 
       {filtered.length ? (
         <div className="mt-8 grid gap-4 md:grid-cols-2">
-          {filtered.map((project) => (
+          {filtered.map((project, index) => (
             <ProjectCard
               key={project.slug}
+              locale={locale}
               project={project}
-              copy={copy}
+              local={projectCopy[project.slug]}
+              labels={labels}
+              priority={index === 0}
               media={project.media}
             />
           ))}
         </div>
       ) : (
-        <p className="mt-10 text-sm text-muted">{copy.work.filterEmpty}</p>
+        <p className="mt-10 text-sm text-muted">{labels.filterEmpty}</p>
       )}
     </div>
   );

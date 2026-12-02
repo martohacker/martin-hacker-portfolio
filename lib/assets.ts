@@ -17,6 +17,23 @@ export type CaseMedia = {
   gallery: WorkMediaItem[];
 };
 
+export type WorkVideoSource = {
+  src: string;
+  type: "video/webm" | "video/mp4";
+};
+
+export type WorkVideoCaption = {
+  src: string;
+  srclang: "es" | "en";
+  label: string;
+};
+
+export type WorkVideoItem = {
+  sources: WorkVideoSource[];
+  poster: string | null;
+  captions: WorkVideoCaption[];
+};
+
 const EXT = /\.(webp|avif|png|jpe?g)$/i;
 
 const KIND_ORDER: Record<WorkMediaKind, number> = {
@@ -56,6 +73,10 @@ function fingerprint(absPath: string): string {
     .update(String(stat.size))
     .update(head)
     .digest("hex");
+}
+
+export function cvFileName(locale: "es" | "en" = "es") {
+  return locale === "en" ? "Martin-Hacker-CV-EN.pdf" : "Martin-Hacker-CV-ES.pdf";
 }
 
 export function hasCv(locale?: "es" | "en") {
@@ -194,6 +215,47 @@ export function getCaseMedia(slug: string): CaseMedia {
   const primary = all[0] ?? null;
   const gallery = all.filter((item) => item.src !== primary?.src);
   return { primary, gallery };
+}
+
+/** Discover real optional demo video (MP4/WebM) with poster & optional VTT captions. */
+export function getProjectVideo(slug: string): WorkVideoItem | null {
+  const dir = path.join(process.cwd(), "public", "work", slug);
+  if (!existsSync(dir)) return null;
+
+  const sources: WorkVideoSource[] = [];
+  if (existsSync(path.join(dir, "demo.webm"))) {
+    sources.push({ src: `/work/${slug}/demo.webm`, type: "video/webm" });
+  }
+  if (existsSync(path.join(dir, "demo.mp4"))) {
+    sources.push({ src: `/work/${slug}/demo.mp4`, type: "video/mp4" });
+  }
+  if (!sources.length) return null;
+
+  let poster: string | null = null;
+  for (const name of ["poster.webp", "poster.jpg", "cover.webp", "desktop.webp"]) {
+    if (existsSync(path.join(dir, name))) {
+      poster = `/work/${slug}/${name}`;
+      break;
+    }
+  }
+
+  const captions: WorkVideoCaption[] = [];
+  if (existsSync(path.join(dir, "captions.es.vtt"))) {
+    captions.push({
+      src: `/work/${slug}/captions.es.vtt`,
+      srclang: "es",
+      label: "Español",
+    });
+  }
+  if (existsSync(path.join(dir, "captions.en.vtt"))) {
+    captions.push({
+      src: `/work/${slug}/captions.en.vtt`,
+      srclang: "en",
+      label: "English",
+    });
+  }
+
+  return { sources, poster, captions };
 }
 
 export function hasWorkImage(slug: string) {

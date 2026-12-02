@@ -1,5 +1,10 @@
 import type { ProjectShared } from "./shared";
 
+export type ArchitectureStep = {
+  label: string;
+  detail: string;
+};
+
 export type ProjectCopy = {
   kicker: string;
   title: string;
@@ -9,7 +14,15 @@ export type ProjectCopy = {
   role?: string;
   context?: string;
   problem?: string;
+  objective?: string;
   solution?: string;
+  architecture?: string;
+  architectureSteps?: ArchitectureStep[];
+  features?: string[];
+  technicalDecisions?: string[];
+  challenges?: string;
+  deliverableStatus?: string;
+  attributionNote?: string;
 };
 
 export type LocaleCopy = {
@@ -18,6 +31,8 @@ export type LocaleCopy = {
     description: string;
     ogTitle: string;
     siteName: string;
+    catalogTitle: string;
+    catalogDescription: string;
   };
   nav: {
     skip: string;
@@ -65,11 +80,21 @@ export type LocaleCopy = {
     catalogLead: string;
     back: string;
     related: string;
+    previousCase: string;
+    nextCase: string;
     contactCta: string;
     role: string;
     context: string;
     problem: string;
+    objective: string;
     solution: string;
+    architecture: string;
+    features: string;
+    technicalDecisions: string;
+    challenges: string;
+    deliverableStatus: string;
+    videoHeading: string;
+    videoPlay: string;
     openImage: string;
     closeImage: string;
     imageOverview: string;
@@ -93,6 +118,8 @@ export type LocaleCopy = {
     freelanceSubtitle: string;
     employment: string;
     independent: string;
+    certificationsTitle: string;
+    recommendationsTitle: string;
   };
   services: {
     eyebrow: string;
@@ -125,6 +152,7 @@ export type LocaleCopy = {
     sending: string;
     success: string;
     error: string;
+    networkError: string;
     location: string;
     nameRequired: string;
     emailRequired: string;
@@ -158,6 +186,7 @@ export type LocaleCopy = {
       title: string;
       dates: string;
       body: string;
+      stack?: string[];
     }
   >;
   freelance: {

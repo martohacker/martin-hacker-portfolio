@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { getCaseMedia, getWorkMedia, hasCv, hasPortrait } from "./assets";
+import {
+  cvFileName,
+  getCaseMedia,
+  getProjectVideo,
+  getWorkMedia,
+  hasCv,
+  hasPortrait,
+} from "./assets";
 
 describe("assets discovery", () => {
   it("discovers real media when files exist and stays empty otherwise", () => {
@@ -16,7 +23,14 @@ describe("assets discovery", () => {
     expect(gallery.every((g) => g.src !== primary!.src)).toBe(true);
   });
 
-  it("reports CV/portrait absence without failing", () => {
+  it("returns null for optional project video when no demo file exists", () => {
+    expect(getProjectVideo("dys-importadora")).toBeNull();
+    expect(getProjectVideo("chatbot-inmobiliario-rag")).toBeNull();
+  });
+
+  it("exposes standardized CV filenames and checks absence safely", () => {
+    expect(cvFileName("es")).toBe("Martin-Hacker-CV-ES.pdf");
+    expect(cvFileName("en")).toBe("Martin-Hacker-CV-EN.pdf");
     expect(typeof hasCv()).toBe("boolean");
     expect(typeof hasPortrait()).toBe("boolean");
   });

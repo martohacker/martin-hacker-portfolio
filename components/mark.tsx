@@ -1,4 +1,5 @@
-import { Link } from "@/i18n/navigation";
+import Link from "next/link";
+import type { Locale } from "@/content/shared";
 
 export function Mark({
   className = "size-8",
@@ -7,7 +8,7 @@ export function Mark({
   className?: string;
   title?: string;
 }) {
-  const svg = (
+  return (
     <svg
       viewBox="0 0 32 32"
       className={className}
@@ -42,21 +43,21 @@ export function Mark({
       />
     </svg>
   );
-
-  return svg;
 }
 
 export function BrandLink({
   name,
   homeLabel,
+  locale,
 }: {
   name: string;
   homeLabel: string;
+  locale: Locale;
 }) {
   const displayName = name.replace(/\.$/, "");
   return (
     <Link
-      href="/"
+      href={`/${locale}`}
       className="flex items-center gap-2.5 text-fg"
       aria-label={`${displayName}. ${homeLabel}`}
     >

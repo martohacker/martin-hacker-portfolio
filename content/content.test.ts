@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import { getCopy } from "./index";
 import { getRagCorpus } from "@/lib/rag/corpus";
 import {
+  certifications,
   jobs,
   locales,
   projects,
+  recommendations,
   serviceIds,
   skillGroups,
 } from "./shared";
@@ -49,6 +51,7 @@ describe("content layer", () => {
       const copy = getCopy(locale);
       for (const job of jobs) {
         expect(copy.jobs[job.slug]?.company).toBeTruthy();
+        expect(copy.jobs[job.slug]?.stack?.length).toBeGreaterThan(0);
       }
       expect(copy.jobs.garantizar.company).toContain("SGR");
       for (const skill of skillGroups) {
@@ -60,14 +63,17 @@ describe("content layer", () => {
     }
   });
 
-  it("only marks case studies when extra copy exists", () => {
+  it("keeps case studies distinct from card summaries and avoids unverified credentials", () => {
     for (const project of projects) {
       if (!project.hasCaseStudy) continue;
       for (const locale of locales) {
         const entry = getCopy(locale).projects[project.slug];
         expect(entry.context || entry.problem || entry.solution).toBeTruthy();
+        expect(entry.solution).not.toBe(entry.summary);
       }
     }
+    expect(certifications).toEqual([]);
+    expect(recommendations).toEqual([]);
   });
 });
 

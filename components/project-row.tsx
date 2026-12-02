@@ -1,12 +1,14 @@
-import { Link } from "@/i18n/navigation";
-import { projects, type ProjectShared } from "@/content/shared";
+import Link from "next/link";
+import { projects, type Locale, type ProjectShared } from "@/content/shared";
 import type { LocaleCopy } from "@/content/types";
 import { Tag } from "./tag";
 
 export function ProjectRow({
+  locale,
   project,
   copy,
 }: {
+  locale: Locale;
   project: ProjectShared;
   copy: LocaleCopy;
 }) {
@@ -21,7 +23,7 @@ export function ProjectRow({
       </p>
       <h3 className="text-xl font-medium tracking-tight text-fg sm:text-2xl">
         <Link
-          href={`/work/${project.slug}`}
+          href={`/${locale}/work/${project.slug}`}
           className="transition-colors duration-150 group-hover:text-accent"
         >
           {local.title}
@@ -36,7 +38,7 @@ export function ProjectRow({
         ))}
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-4 text-sm">
-        <Link href={`/work/${project.slug}`} className="text-accent">
+        <Link href={`/${locale}/work/${project.slug}`} className="text-accent">
           {copy.work.viewCase}
         </Link>
         {project.status === "live" && project.href ? (
@@ -69,11 +71,17 @@ export function ProjectRow({
   );
 }
 
-export function ProjectList({ copy }: { copy: LocaleCopy }) {
+export function ProjectList({
+  locale,
+  copy,
+}: {
+  locale: Locale;
+  copy: LocaleCopy;
+}) {
   return (
     <div>
       {projects.map((project) => (
-        <ProjectRow key={project.slug} project={project} copy={copy} />
+        <ProjectRow key={project.slug} locale={locale} project={project} copy={copy} />
       ))}
     </div>
   );

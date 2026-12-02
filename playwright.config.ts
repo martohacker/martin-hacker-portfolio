@@ -5,7 +5,7 @@ export default defineConfig({
   fullyParallel: true,
   timeout: 60_000,
   expect: { timeout: 15_000 },
-  workers: 2,
+  workers: 1,
   use: {
     baseURL: "http://127.0.0.1:3100",
     trace: "on-first-retry",
