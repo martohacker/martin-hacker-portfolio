@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect } from "react";
 
 export type PortfolioEvent =
@@ -17,26 +18,41 @@ export type PortfolioEvent =
   | "assistant_open"
   | "assistant_query";
 
+/**
+ * Vercel Web Analytics (page views, referrers, countries, devices) se activa solo con
+ * NEXT_PUBLIC_ANALYTICS=vercel (valor inlineado en build).
+ *
+ * Los eventos personalizados requieren plan Pro/Enterprise de Vercel, por lo que son un
+ * segundo opt-in: NEXT_PUBLIC_ANALYTICS_EVENTS=1 (no hacer en plan Hobby).
+ */
+const webAnalyticsEnabled = process.env.NEXT_PUBLIC_ANALYTICS === "vercel";
+const customEventsEnabled =
+  webAnalyticsEnabled && process.env.NEXT_PUBLIC_ANALYTICS_EVENTS === "1";
+
+// Carga diferida: sin la variable activa, este chunk nunca se descarga ni se ejecuta.
+const VercelAnalytics = dynamic(
+  () => import("@vercel/analytics/next").then((mod) => mod.Analytics),
+  { ssr: false },
+);
+
 export function trackPortfolioEvent(
   name: PortfolioEvent,
   payload?: Record<string, string>,
 ) {
   if (typeof window === "undefined") return;
-  if (process.env.NEXT_PUBLIC_ANALYTICS !== "vercel") return;
-  const w = window as Window & {
-    va?: (event: string, name: string, payload?: Record<string, string>) => void;
-  };
-  w.va?.("event", name, payload);
+  if (!customEventsEnabled) return;
+  void import("@vercel/analytics").then((mod) => mod.track(name, payload));
 }
 
 /**
- * Optional analytics (privacy-preserving, disabled unless NEXT_PUBLIC_ANALYTICS=vercel).
- * Uses event delegation on `data-analytics` attributes so server-rendered links stay Server Components.
- * Note: To enable Vercel Web Analytics in production, install `@vercel/analytics` and mount its component.
+ * Analytics opcional y sin datos personales.
+ * - Monta el componente oficial de Vercel solo si NEXT_PUBLIC_ANALYTICS=vercel.
+ * - Delegación de eventos sobre atributos `data-analytics` (solo locale/slug/location),
+ *   activa solo si los eventos personalizados están habilitados.
  */
 export function Analytics() {
   useEffect(() => {
-    if (process.env.NEXT_PUBLIC_ANALYTICS !== "vercel") return;
+    if (!customEventsEnabled) return;
 
     function onClick(event: MouseEvent) {
       const target = event.target as HTMLElement | null;
@@ -57,5 +73,5 @@ export function Analytics() {
     return () => document.removeEventListener("click", onClick);
   }, []);
 
-  return null;
+  return webAnalyticsEnabled ? <VercelAnalytics /> : null;
 }

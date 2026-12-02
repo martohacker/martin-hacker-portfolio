@@ -5,6 +5,13 @@ Base: `v4.1` (`f693ad8cb378fc7b625a735012a46bef9e9f850f`)
 
 ---
 
+## Pendiente de release — Vercel Web Analytics (sobre `v4.1`)
+- Instalado `@vercel/analytics`; `components/analytics.tsx` monta el componente oficial (carga diferida) solo con `NEXT_PUBLIC_ANALYTICS=vercel`.
+- Eventos personalizados (requieren Vercel Pro/Enterprise) detrás de un segundo opt-in `NEXT_PUBLIC_ANALYTICS_EVENTS=1`; payload sin PII (`locale`, `slug`, `location`, `category`).
+- CSP Report-Only: eliminado `upgrade-insecure-requests`; eliminados hosts externos de analytics en producción (se usa `/_vercel/insights/*` same-origin); `va.vercel-scripts.com` solo en desarrollo.
+
+---
+
 ## Resumen de cambios implementados
 
 ### Performance Mobile y Arquitectura Cliente

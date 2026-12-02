@@ -53,9 +53,10 @@ Documento único consolidado con todas las confirmaciones, decisiones y pasos ma
 
 ## P3 — Infraestructura opcional (Analytics, Ask Martin AI, Dominio, CSP)
 
-8. **Vercel Web Analytics (opcional, gratuito en tier Hobby):**
-   - El código (`components/analytics.tsx`) ya emite eventos no intrusivos (`cv_download`, `contact_submit_success`, `project_case_click`, `catalog_filter_change`, `social_*_click`, etc.) **solo** cuando `NEXT_PUBLIC_ANALYTICS=vercel`.
-   - Para activarlo: instalar `@vercel/analytics` (`npm i @vercel/analytics`), montar `<Analytics />` de `@vercel/analytics/react` en `app/layout.tsx`, habilitar Web Analytics en Vercel y setear `NEXT_PUBLIC_ANALYTICS=vercel`. No almacena PII ni conversaciones.
+8. **Vercel Web Analytics (opcional, páginas vistas gratis en Hobby):**
+   - `@vercel/analytics` ya está instalado y `components/analytics.tsx` monta el componente oficial **solo** cuando `NEXT_PUBLIC_ANALYTICS=vercel` (carga diferida; sin la variable no se descarga nada).
+   - Pasos en Vercel: Project → Analytics → Enable; Settings → Environment Variables → `NEXT_PUBLIC_ANALYTICS=vercel` (Production); redeploy (el valor se inlinea en build).
+   - Eventos personalizados (`cv_download`, `project_case_click`, `catalog_filter_change`, `social_*_click`, etc.): según la documentación de Vercel requieren plan **Pro/Enterprise**. Quedan detrás de un segundo opt-in, `NEXT_PUBLIC_ANALYTICS_EVENTS=1`; **no activarlo en Hobby**. Payload: solo `locale`, `slug`, `location`, `category`. No se recopilan PII ni conversaciones.
 
 9. **Habilitar Ask Martin AI en producción (solo tras completar checklist de `AI-PRODUCTION-PLAN.md`):**
    - Crear DB Redis en Upstash (free tier), configurar presupuesto hard-cap en proveedor LLM (`AI_API_KEY`) y setear `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` y `AI_ENABLE_PRODUCTION=1` (el rate limiting distribuido es obligatorio e imposible de omitir en producción). Probar primero en Preview con `AI_ENABLE_PREVIEW=1`.

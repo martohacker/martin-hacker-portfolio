@@ -32,17 +32,16 @@ Según la guía oficial local de Next.js (`node_modules/next/dist/docs/01-app/02
 ### Política configurada (`next.config.ts`)
 ```text
 default-src 'self';
-script-src 'self' 'unsafe-inline' [+'unsafe-eval' solo dev] [+https://va.vercel-scripts.com solo si NEXT_PUBLIC_ANALYTICS=vercel];
+script-src 'self' 'unsafe-inline' [+'unsafe-eval' y https://va.vercel-scripts.com solo en desarrollo];
 style-src 'self' 'unsafe-inline';
 img-src 'self' data: blob:;
 font-src 'self';
 media-src 'self';
-connect-src 'self' https://formspree.io [+https://vitals.vercel-insights.com solo si NEXT_PUBLIC_ANALYTICS=vercel];
+connect-src 'self' https://formspree.io;
 form-action 'self' https://formspree.io;
 object-src 'none';
 base-uri 'self';
 frame-ancestors 'self';
-[+upgrade-insecure-requests solo en VERCEL_ENV=production]
 ```
 
 ### Excepciones documentadas
@@ -50,7 +49,7 @@ frame-ancestors 'self';
 2. **`style-src 'unsafe-inline'`:** requerido por estilos inline dinámicos de `next/image` y diálogos/themes.
 3. **`script-src 'unsafe-eval'`:** habilitado **únicamente** cuando `NODE_ENV === "development"` para stacks de depuración de React; **ausente en producción**.
 4. **`connect-src` y `form-action https://formspree.io`:** necesario para el envío del formulario de contacto.
-5. **Analytics opcionales (`va.vercel-scripts.com`, `vitals.vercel-insights.com`):** incluidos **solo** cuando `NEXT_PUBLIC_ANALYTICS === "vercel"`.
+5. **Vercel Web Analytics (opcional):** en producción el script y los envíos usan `/_vercel/insights/*` (same-origin, cubierto por `'self'`), por lo que no se agregan hosts externos. `va.vercel-scripts.com` solo se permite en desarrollo (modo debug). `upgrade-insecure-requests` fue eliminado de la política Report-Only porque Chrome lo ignora en ese modo y emitía una advertencia.
 
 ### Validación
 - La prueba automatizada en Playwright (Chromium, Firefox y WebKit) registró el evento `securitypolicyviolation` durante la navegación completa y **reportó 0 violaciones**.

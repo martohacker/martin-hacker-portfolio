@@ -4,23 +4,22 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 const isDev = process.env.NODE_ENV === "development";
-const isProd = process.env.VERCEL_ENV === "production";
 const isPreview = process.env.VERCEL_ENV === "preview";
-const analyticsEnabled = process.env.NEXT_PUBLIC_ANALYTICS === "vercel";
 
 const cspReportOnly = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}${analyticsEnabled ? " https://va.vercel-scripts.com" : ""}`,
+  // En producción Vercel sirve el script y recibe datos de Web Analytics bajo /_vercel/insights/* (same-origin).
+  // Solo el modo debug de desarrollo carga el script desde va.vercel-scripts.com.
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval' https://va.vercel-scripts.com" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
   "media-src 'self'",
-  `connect-src 'self' https://formspree.io${analyticsEnabled ? " https://vitals.vercel-insights.com" : ""}`,
+  "connect-src 'self' https://formspree.io",
   "form-action 'self' https://formspree.io",
   "object-src 'none'",
   "base-uri 'self'",
   "frame-ancestors 'self'",
-  ...(isProd ? ["upgrade-insecure-requests"] : []),
 ].join("; ");
 
 const nextConfig: NextConfig = {
